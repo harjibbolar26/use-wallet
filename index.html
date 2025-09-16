@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Simple Wallet DApp</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui,
+          sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 20px;
+        color: #333;
+      }
+
+      .container {
+        max-width: 800px;
+        margin: 0 auto;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+      }
+
+      h1 {
+        text-align: center;
+        margin-bottom: 30px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        font-size: 2.5rem;
+      }
+
+      .status {
+        padding: 15px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        text-align: center;
+        font-weight: 500;
+      }
+
+      .status.disconnected {
+        background: #fee2e2;
+        color: #991b1b;
+      }
+
+      .status.connected {
+        background: #dcfce7;
+        color: #166534;
+      }
+
+      .card {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        border: 1px solid #f0f0f0;
+      }
+
+      .card h3 {
+        margin-bottom: 20px;
+        color: #4a5568;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .card h3::before {
+        content: "";
+        width: 4px;
+        height: 20px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border-radius: 2px;
+      }
+
+      .form-group {
+        margin-bottom: 20px;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 500;
+        color: #4a5568;
+      }
+
+      input {
+        width: 100%;
+        padding: 12px 16px;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 16px;
+        transition: all 0.2s;
+        background: #fafafa;
+      }
+
+      input:focus {
+        outline: none;
+        border-color: #667eea;
+        background: white;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+      }
+
+      button {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 10px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        width: 100%;
+        margin-top: 10px;
+      }
+
+      button:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+      }
+
+      button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .balance-display {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        text-align: center;
+        padding: 20px;
+        border-radius: 15px;
+        margin-bottom: 20px;
+      }
+
+      .balance-display h2 {
+        margin-bottom: 10px;
+        font-size: 1.2rem;
+        opacity: 0.9;
+      }
+
+      .balance-amount {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 5px;
+      }
+
+      .balance-label {
+        opacity: 0.8;
+        font-size: 0.9rem;
+      }
+
+      .error {
+        background: #fee2e2;
+        color: #991b1b;
+        padding: 15px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        border-left: 4px solid #dc2626;
+      }
+
+      .success {
+        background: #dcfce7;
+        color: #166534;
+        padding: 15px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        border-left: 4px solid #16a34a;
+      }
+
+      .loading {
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        border: 2px solid #ffffff40;
+        border-top: 2px solid #ffffff;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin-right: 10px;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 20px;
+        margin-top: 20px;
+      }
+
+      @media (max-width: 768px) {
+        .container {
+          padding: 20px;
+          margin: 10px;
+        }
+
+        h1 {
+          font-size: 2rem;
+        }
+
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Use Wallet DApp</h1>
+
+      <div id="status" class="status disconnected">
+        Please connect your wallet
+      </div>
+
+      <div id="error" class="error" style="display: none"></div>
+      <div id="success" class="success" style="display: none"></div>
+
+      <button id="connectBtn" onclick="connectWallet()">Connect Wallet</button>
+
+      <div id="walletContent" style="display: none">
+        <div class="balance-display">
+          <h2>Your Balance</h2>
+          <div class="balance-amount" id="userBalance">0.00</div>
+          <div class="balance-label">ETH</div>
+        </div>
+
+        <div class="grid">
+          <div class="card">
+            <h3>💰 Deposit</h3>
+            <div class="form-group">
+              <label for="depositAmount">Amount (ETH)</label>
+              <input
+                type="number"
+                id="depositAmount"
+                step="0.01"
+                min="0"
+                placeholder="0.1"
+              />
+            </div>
+            <button onclick="deposit()">
+              <span
+                id="depositSpinner"
+                class="loading"
+                style="display: none"
+              ></span>
+              Deposit
+            </button>
+          </div>
+
+          <div class="card">
+            <h3>📤 Transfer</h3>
+            <div class="form-group">
+              <label for="transferTo">To Address</label>
+              <input type="text" id="transferTo" placeholder="0x..." />
+            </div>
+            <div class="form-group">
+              <label for="transferAmount">Amount (ETH)</label>
+              <input
+                type="number"
+                id="transferAmount"
+                step="0.01"
+                min="0"
+                placeholder="0.1"
+              />
+            </div>
+            <button onclick="transfer()">
+              <span
+                id="transferSpinner"
+                class="loading"
+                style="display: none"
+              ></span>
+              Transfer
+            </button>
+          </div>
+
+          <div class="card">
+            <h3>💸 Withdraw</h3>
+            <div class="form-group">
+              <label for="withdrawAmount">Amount (ETH)</label>
+              <input
+                type="number"
+                id="withdrawAmount"
+                step="0.01"
+                min="0"
+                placeholder="0.1"
+              />
+            </div>
+            <button onclick="withdraw()">
+              <span
+                id="withdrawSpinner"
+                class="loading"
+                style="display: none"
+              ></span>
+              Withdraw
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module">
+      import { ethers } from "https://cdn.skypack.dev/ethers@5.7.0";
+
+      // Contract configuration - update these after deployment
+      const CONTRACT_ADDRESS = "0x6551aCef18057568533C73c3921B660aBb1410eF";
+      const CONTRACT_ABI = [
+        "function deposit() external payable",
+        "function transfer(address to, uint256 amount) external",
+        "function withdraw(uint256 amount) external",
+        "function getBalance(address user) external view returns (uint256)",
+        "function balances(address) external view returns (uint256)",
+        "event Deposit(address indexed user, uint256 amount)",
+        "event Transfer(address indexed from, address indexed to, uint256 amount)",
+        "event Withdrawal(address indexed user, uint256 amount)",
+      ];
+
+      let provider;
+      let signer;
+      let contract;
+      let userAddress;
+
+      window.connectWallet = async function () {
+        try {
+          if (typeof window.ethereum !== "undefined") {
+            await window.ethereum.request({ method: "eth_requestAccounts" });
+            provider = new ethers.providers.Web3Provider(window.ethereum);
+            signer = provider.getSigner();
+            userAddress = await signer.getAddress();
+
+            // Initialize contract
+            contract = new ethers.Contract(
+              CONTRACT_ADDRESS,
+              CONTRACT_ABI,
+              signer
+            );
+
+            document.getElementById("status").className = "status connected";
+            document.getElementById(
+              "status"
+            ).textContent = `Connected: ${userAddress.slice(
+              0,
+              6
+            )}...${userAddress.slice(-4)}`;
+            document.getElementById("connectBtn").style.display = "none";
+            document.getElementById("walletContent").style.display = "block";
+
+            await updateBalance();
+
+            // Listen for account changes
+            window.ethereum.on("accountsChanged", (accounts) => {
+              if (accounts.length === 0) {
+                location.reload();
+              } else {
+                location.reload();
+              }
+            });
+          } else {
+            showError("Please install MetaMask!");
+          }
+        } catch (error) {
+          showError(`Connection failed: ${error.message}`);
+        }
+      };
+
+      async function updateBalance() {
+        try {
+          const balance = await contract.balances(userAddress);
+          document.getElementById("userBalance").textContent =
+            ethers.utils.formatEther(balance);
+        } catch (error) {
+          console.error("Error updating balance:", error);
+        }
+      }
+
+      window.deposit = async function () {
+        const amount = document.getElementById("depositAmount").value;
+        if (!amount || amount <= 0) {
+          showError("Please enter a valid amount");
+          return;
+        }
+
+        try {
+          showSpinner("depositSpinner", true);
+          const tx = await contract.deposit({
+            value: ethers.utils.parseEther(amount),
+          });
+
+          showSuccess("Transaction submitted! Waiting for confirmation...");
+          await tx.wait();
+
+          showSuccess("Deposit successful!");
+          document.getElementById("depositAmount").value = "";
+          await updateBalance();
+        } catch (error) {
+          showError(`Deposit failed: ${error.message}`);
+        } finally {
+          showSpinner("depositSpinner", false);
+        }
+      };
+
+      window.transfer = async function () {
+        const to = document.getElementById("transferTo").value;
+        const amount = document.getElementById("transferAmount").value;
+
+        if (!to || !amount || amount <= 0) {
+          showError("Please enter valid recipient address and amount");
+          return;
+        }
+
+        if (!ethers.utils.isAddress(to)) {
+          showError("Invalid recipient address");
+          return;
+        }
+
+        try {
+          showSpinner("transferSpinner", true);
+          const tx = await contract.transfer(
+            to,
+            ethers.utils.parseEther(amount)
+          );
+
+          showSuccess("Transaction submitted! Waiting for confirmation...");
+          await tx.wait();
+
+          showSuccess("Transfer successful!");
+          document.getElementById("transferTo").value = "";
+          document.getElementById("transferAmount").value = "";
+          await updateBalance();
+        } catch (error) {
+          showError(`Transfer failed: ${error.message}`);
+        } finally {
+          showSpinner("transferSpinner", false);
+        }
+      };
+
+      window.withdraw = async function () {
+        const amount = document.getElementById("withdrawAmount").value;
+        if (!amount || amount <= 0) {
+          showError("Please enter a valid amount");
+          return;
+        }
+
+        try {
+          showSpinner("withdrawSpinner", true);
+          const tx = await contract.withdraw(ethers.utils.parseEther(amount));
+
+          showSuccess("Transaction submitted! Waiting for confirmation...");
+          await tx.wait();
+
+          showSuccess("Withdrawal successful!");
+          document.getElementById("withdrawAmount").value = "";
+          await updateBalance();
+        } catch (error) {
+          showError(`Withdrawal failed: ${error.message}`);
+        } finally {
+          showSpinner("withdrawSpinner", false);
+        }
+      };
+
+      function showError(message) {
+        const errorEl = document.getElementById("error");
+        errorEl.textContent = message;
+        errorEl.style.display = "block";
+        document.getElementById("success").style.display = "none";
+        setTimeout(() => {
+          errorEl.style.display = "none";
+        }, 5000);
+      }
+
+      function showSuccess(message) {
+        const successEl = document.getElementById("success");
+        successEl.textContent = message;
+        successEl.style.display = "block";
+        document.getElementById("error").style.display = "none";
+        setTimeout(() => {
+          successEl.style.display = "none";
+        }, 5000);
+      }
+
+      function showSpinner(spinnerId, show) {
+        document.getElementById(spinnerId).style.display = show
+          ? "inline-block"
+          : "none";
+      }
+
+      // Auto-connect if already connected
+      if (typeof window.ethereum !== "undefined") {
+        window.ethereum.request({ method: "eth_accounts" }).then((accounts) => {
+          if (accounts.length > 0) {
+            connectWallet();
+          }
+        });
+      }
+    </script>
+  </body>
+</html>

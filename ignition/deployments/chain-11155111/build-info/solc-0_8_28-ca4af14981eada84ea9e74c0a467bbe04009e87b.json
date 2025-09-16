@@ -1,0 +1,39 @@
+{
+  "_format": "hh3-sol-build-info-1",
+  "id": "solc-0_8_28-ca4af14981eada84ea9e74c0a467bbe04009e87b",
+  "solcVersion": "0.8.28",
+  "solcLongVersion": "0.8.28+commit.7893614a",
+  "userSourceNameMap": {
+    "contracts/Wallet.sol": "project/contracts/Wallet.sol"
+  },
+  "input": {
+    "language": "Solidity",
+    "settings": {
+      "evmVersion": "cancun",
+      "optimizer": {
+        "enabled": true,
+        "runs": 200
+      },
+      "outputSelection": {
+        "*": {
+          "": [
+            "ast"
+          ],
+          "*": [
+            "abi",
+            "evm.bytecode",
+            "evm.deployedBytecode",
+            "evm.methodIdentifiers",
+            "metadata"
+          ]
+        }
+      },
+      "remappings": []
+    },
+    "sources": {
+      "project/contracts/Wallet.sol": {
+        "content": "// SPDX-License-Identifier: MIT\r\npragma solidity ^0.8.26;\r\n\r\ncontract UseWallet {\r\n    // string public TokenName;\r\n    // string public Ticker;\r\n    mapping(address => uint256) public balances;\r\n\r\n    event Deposit(address indexed user, uint256 amount);\r\n    event Transfer(address indexed from, address indexed to, uint256 amount);\r\n    event Withdrawal(address indexed user, uint256 amount);\r\n\r\n    // constructor(string memory _tokenName, string memory _ticker) {\r\n    //     TokenName = _tokenName;\r\n    //     Ticker = _ticker;\r\n    // }\r\n\r\n    // Deposit ETH into the contract\r\n    function deposit() external payable {\r\n        require(msg.value > 0, \"Must deposit more than 0\");\r\n        balances[msg.sender] += msg.value;\r\n        emit Deposit(msg.sender, msg.value);\r\n    }\r\n\r\n    // Transfer funds to another user within the contract\r\n    function transfer(address to, uint256 amount) external {\r\n        require(balances[msg.sender] >= amount, \"Insufficient balance\");\r\n        require(to != address(0), \"Cannot transfer to zero address\");\r\n        require(to != msg.sender, \"Cannot transfer to yourself\");\r\n\r\n        balances[msg.sender] -= amount;\r\n        balances[to] += amount;\r\n\r\n        emit Transfer(msg.sender, to, amount);\r\n    }\r\n\r\n    // Withdraw funds from the contract\r\n    function withdraw(uint256 amount) external {\r\n        require(balances[msg.sender] >= amount, \"Insufficient balance\");\r\n\r\n        balances[msg.sender] -= amount;\r\n\r\n        (bool success, ) = payable(msg.sender).call{value: amount}(\"\");\r\n        require(success, \"Withdrawal failed\");\r\n\r\n        emit Withdrawal(msg.sender, amount);\r\n    }\r\n\r\n    // Get balance of a user\r\n    function getBalance(address user) external view returns (uint256) {\r\n        return balances[user];\r\n    }\r\n\r\n    // Get contract's total ETH balance\r\n    function getContractBalance() external view returns (uint256) {\r\n        return address(this).balance;\r\n    }\r\n}\r\n"
+      }
+    }
+  }
+}
